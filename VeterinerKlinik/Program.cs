@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models.Entities;
+using VeterinerKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/YetkisizErisim";
 });
+
+// İş kuralları servis katmanında (MVC, API ve MCP aynı servisleri kullanır)
+builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<AsiServisi>();
 
 builder.Services.AddControllersWithViews();
 
