@@ -5,7 +5,7 @@
 | **Öğrenci No** | G231210087 |
 | **Ad Soyad** | Kuzey Coşar |
 | **Ders Grubu** | 2. Öğretim A Grubu |
-| **GitHub** | _(depo adresi buraya eklenecek)_ |
+| **GitHub** | https://github.com/Kuzey-Cosar/Veteriner_Klinigi |
 
 ## Proje Hakkında
 
