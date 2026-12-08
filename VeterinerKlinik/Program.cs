@@ -1,6 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Data;
+using VeterinerKlinik.Models.Entities;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Veritabanı (SQLite). Bağlantı dizesi appsettings.json'da; parola içermez.
+builder.Services.AddDbContext<UygulamaDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Identity: ödevde Admin şifresi "sau" istendiği için şifre kuralları gevşetildi.
+builder.Services.AddIdentity<Kullanici, Microsoft.AspNetCore.Identity.IdentityRole>(options =>
+    {
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<UygulamaDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.AccessDeniedPath = "/Hesap/YetkisizErisim";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -16,6 +42,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
