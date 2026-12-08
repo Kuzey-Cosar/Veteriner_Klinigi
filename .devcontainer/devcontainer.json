@@ -1,0 +1,17 @@
+{
+  "name": "Veteriner Klinik (.NET 10)",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" }
+  },
+  "forwardPorts": [5283],
+  "portsAttributes": {
+    "5283": { "label": "Web Uygulaması", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "dotnet tool install --global dotnet-ef && dotnet restore",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  }
+}
