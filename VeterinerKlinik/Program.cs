@@ -31,6 +31,12 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Veritabanını güncelle ve başlangıç verilerini ekle
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.VerileriEkleAsync(scope.ServiceProvider);
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
