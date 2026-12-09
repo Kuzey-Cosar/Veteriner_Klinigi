@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models.Entities;
@@ -10,7 +11,7 @@ builder.Services.AddDbContext<UygulamaDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Identity: ödevde Admin şifresi "sau" istendiği için şifre kuralları gevşetildi.
-builder.Services.AddIdentity<Kullanici, Microsoft.AspNetCore.Identity.IdentityRole>(options =>
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
     {
         options.Password.RequiredLength = 3;
         options.Password.RequireDigit = false;
