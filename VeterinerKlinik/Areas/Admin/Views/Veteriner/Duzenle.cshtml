@@ -1,0 +1,22 @@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Hekim Düzenle";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <partial name="_AdminMenu" />
+    </div>
+    <div class="col-md-8">
+        <h2 class="mb-3">Hekim Düzenle</h2>
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

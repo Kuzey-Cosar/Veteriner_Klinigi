@@ -1,0 +1,76 @@
+@model MusaitlikViewModel
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+    var gunSecenekleri = GunAdlari.HaftaGunleri
+        .Select(g => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(GunAdlari.Turkce(g), g.ToString()));
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <partial name="_AdminMenu" />
+    </div>
+    <div class="col-md-9">
+        <h2 class="mb-1">Çalışma Saatleri</h2>
+        <p class="text-muted">Vet. Hek. @Model.Veteriner.TamAd
+            @if (Model.Klinik != null)
+            {
+                <span>· Klinik: @Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</span>
+            }
+        </p>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h6>Yeni Aralık Ekle</h6>
+                <form asp-action="MusaitlikEkle" asp-route-id="@Model.Veteriner.Id" method="post" class="row g-2 align-items-end">
+                    <div asp-validation-summary="All" class="alert alert-danger col-12 mb-2"></div>
+                    <div class="col-md-4">
+                        <label asp-for="Yeni.Gun" class="form-label"></label>
+                        <select asp-for="Yeni.Gun" asp-items="gunSecenekleri" class="form-select"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Yeni.Baslangic" class="form-label"></label>
+                        <input asp-for="Yeni.Baslangic" type="time" step="900" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Yeni.Bitis" class="form-label"></label>
+                        <input asp-for="Yeni.Bitis" type="time" step="900" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Saat Aralığı</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Saatler)
+                {
+                    <tr>
+                        <td>@GunAdlari.Turkce(s.Gun)</td>
+                        <td>@s.Baslangic.ToString("HH:mm") - @s.Bitis.ToString("HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="MusaitlikSil" asp-route-id="@Model.Veteriner.Id" asp-route-saatId="@s.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!Model.Saatler.Any())
+        {
+            <div class="alert alert-info">Bu hekim için henüz çalışma saati tanımlanmadı. Saat eklenmeden randevu alınamaz.</div>
+        }
+
+        <a asp-action="Index" class="btn btn-secondary">Hekim Listesine Dön</a>
+    </div>
+</div>

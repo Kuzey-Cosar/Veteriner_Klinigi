@@ -1,0 +1,66 @@
+@model VeterinerFormViewModel
+@{
+    var duzenleme = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<h6 class="text-muted">Hekim Bilgileri</h6>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" />
+    <span asp-validation-for="Telefon" class="text-danger small"></span>
+</div>
+
+<h6 class="text-muted mt-3">Giriş Hesabı (Veteriner rolü)</h6>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Sifre" class="form-label"></label>
+        <input asp-for="Sifre" class="form-control" autocomplete="new-password"
+               placeholder="@(duzenleme ? "Değişmeyecekse boş bırakın" : "")" />
+        <span asp-validation-for="Sifre" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row mt-2">
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Uzmanlık Alanları</label>
+        @foreach (var u in Model.TumUzmanliklar)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliUzmanliklar" value="@u.Id"
+                       id="uzm_@u.Id" checked="@Model.SeciliUzmanliklar.Contains(u.Id)" />
+                <label class="form-check-label" for="uzm_@u.Id">@u.Ad</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+        @foreach (var h in Model.TumHizmetler)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetler" value="@h.Id"
+                       id="hiz_@h.Id" checked="@Model.SeciliHizmetler.Contains(h.Id)" />
+                <label class="form-check-label" for="hiz_@h.Id">@h.Ad <span class="text-muted small">(@h.SureDakika dk)</span></label>
+            </div>
+        }
+    </div>
+</div>
