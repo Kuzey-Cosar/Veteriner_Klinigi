@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <partial name="_AdminMenu" />
+    </div>
+    <div class="col-md-9">
+        <h2 class="mb-4">Admin Paneli</h2>
+
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-4">
+                <div class="card text-bg-warning h-100">
+                    <div class="card-body">
+                        <h6 class="card-title">Onay Bekleyen Randevu</h6>
+                        <p class="display-6 mb-0">@ViewBag.BekleyenRandevu</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card text-bg-success h-100">
+                    <div class="card-body">
+                        <h6 class="card-title">Bugünkü Randevu</h6>
+                        <p class="display-6 mb-0">@ViewBag.BugunkuRandevu</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Veteriner Hekim</h6>
+                        <p class="display-6 mb-0">@ViewBag.VeterinerSayisi</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Hizmet</h6>
+                        <p class="display-6 mb-0">@ViewBag.HizmetSayisi</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Üye (Hayvan Sahibi)</h6>
+                        <p class="display-6 mb-0">@ViewBag.UyeSayisi</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Kayıtlı Evcil Hayvan</h6>
+                        <p class="display-6 mb-0">@ViewBag.HayvanSayisi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

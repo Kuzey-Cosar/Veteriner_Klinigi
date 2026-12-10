@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models.Entities;
@@ -51,6 +53,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Tarih, saat ve para birimi Türkçe gösterilsin (₺, 10.12.2026 gibi)
+var turkce = new CultureInfo("tr-TR");
+CultureInfo.DefaultThreadCurrentCulture = turkce;
+CultureInfo.DefaultThreadCurrentUICulture = turkce;
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkce),
+    SupportedCultures = new[] { turkce },
+    SupportedUICultures = new[] { turkce }
+});
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
@@ -58,6 +71,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Admin paneli Areas/Admin altında
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

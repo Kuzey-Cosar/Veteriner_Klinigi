@@ -30,7 +30,7 @@ public class AsiServisi
     // MCP aracı hayvanın adıyla çağırır ("Pamuk'un aşısı ne zaman?")
     public async Task<IslemSonucu<AsiTakvimiDto>> AsiTakvimiGetirAsync(string hayvanAdi, string kullaniciId)
     {
-        var ad = hayvanAdi.Trim().ToLower();
+        var ad = hayvanAdi.Trim().ToLowerInvariant();
 
         var hayvan = await _db.EvcilHayvanlar
             .Include(e => e.AsiKayitlari)

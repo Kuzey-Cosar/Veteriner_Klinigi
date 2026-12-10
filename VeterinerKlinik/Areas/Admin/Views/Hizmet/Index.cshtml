@@ -1,0 +1,54 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <partial name="_AdminMenu" />
+    </div>
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Hizmetler</h2>
+            <a asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet</a>
+        </div>
+
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Veren Hekim</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@h.Ad</strong>
+                            @if (!string.IsNullOrEmpty(h.Aciklama))
+                            {
+                                <div class="small text-muted">@h.Aciklama</div>
+                            }
+                        </td>
+                        <td>@h.SureDakika dk</td>
+                        <td>@h.Ucret.ToString("C0")</td>
+                        <td>@h.Veterinerler.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Henüz hizmet tanımlanmamış.</p>
+        }
+    </div>
+</div>

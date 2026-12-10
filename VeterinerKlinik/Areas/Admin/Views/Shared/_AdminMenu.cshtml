@@ -1,0 +1,10 @@
+@{
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Sinif(string c) => aktif == c ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action";
+}
+<div class="list-group mb-4">
+    <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="@Sinif("Panel")">📊 Panel</a>
+    <a asp-area="Admin" asp-controller="Klinik" asp-action="Index" class="@Sinif("Klinik")">🏥 Klinik Bilgileri</a>
+    <a asp-area="Admin" asp-controller="Hizmet" asp-action="Index" class="@Sinif("Hizmet")">💉 Hizmetler</a>
+    <a asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index" class="@Sinif("Uzmanlik")">🎓 Uzmanlık Alanları</a>
+</div>

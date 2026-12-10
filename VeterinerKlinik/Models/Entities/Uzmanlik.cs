@@ -7,7 +7,9 @@ public class Uzmanlik
 {
     public int Id { get; set; }
 
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = "Uzmanlık adı zorunludur.")]
+    [StringLength(100, ErrorMessage = "Uzmanlık adı en fazla 100 karakter olabilir.")]
+    [Display(Name = "Uzmanlık Alanı")]
     public string Ad { get; set; } = string.Empty;
 
     public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();

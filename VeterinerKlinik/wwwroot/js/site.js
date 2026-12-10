@@ -1,4 +1,11 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// Türkçe ondalık ayırıcı (virgül) için jQuery Validation ayarı.
+// Varsayılan olarak "350,50" geçersiz sayılıyordu.
+if (window.jQuery && $.validator) {
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?\d+([.,]\d+)?$/.test(value);
+    };
+    $.validator.methods.range = function (value, element, param) {
+        var sayi = parseFloat(value.replace(",", "."));
+        return this.optional(element) || (sayi >= param[0] && sayi <= param[1]);
+    };
+}
