@@ -1,0 +1,16 @@
+@model VeterinerKlinik.Models.Entities.EvcilHayvan
+@{
+    var emoji = Model.Tur switch
+    {
+        "Kedi" => "🐱", "Köpek" => "🐶", "Kuş" => "🐦", "Tavşan" => "🐰",
+        "Hamster" => "🐹", "Balık" => "🐟", "Sürüngen" => "🦎", _ => "🐾"
+    };
+}
+@if (!string.IsNullOrEmpty(Model.FotografYolu))
+{
+    <img src="@Model.FotografYolu" alt="@Model.Ad" class="hayvan-resim" />
+}
+else
+{
+    <div class="hayvan-resim hayvan-resim-bos">@emoji</div>
+}

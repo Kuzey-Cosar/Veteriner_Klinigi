@@ -1,0 +1,51 @@
+@model EvcilHayvanFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <select asp-for="Tur" asp-items="@(new SelectList(EvcilHayvanFormViewModel.Turler))" class="form-select">
+            <option value="">-- Seçiniz --</option>
+        </select>
+        <span asp-validation-for="Tur" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Örn: Golden Retriever" />
+        <span asp-validation-for="Irk" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" class="form-control" placeholder="Örn: 4,5" />
+        <span asp-validation-for="Kilo" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Fotograf" class="form-label"></label>
+    @if (!string.IsNullOrEmpty(Model.MevcutFotograf))
+    {
+        <div class="mb-2">
+            <img src="@Model.MevcutFotograf" alt="Mevcut fotoğraf" style="max-height:120px" class="rounded" />
+            <div class="small text-muted">Yeni fotoğraf seçerseniz bu fotoğrafın yerine geçer.</div>
+        </div>
+    }
+    <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    <div class="form-text">JPG, PNG veya WEBP · en fazla 2 MB</div>
+    <span asp-validation-for="Fotograf" class="text-danger small"></span>
+</div>

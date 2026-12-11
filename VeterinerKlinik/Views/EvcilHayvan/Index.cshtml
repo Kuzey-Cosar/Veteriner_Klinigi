@@ -1,0 +1,45 @@
+@model List<VeterinerKlinik.Models.Entities.EvcilHayvan>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Hayvanlarım</h2>
+    <a asp-action="Ekle" class="btn btn-success">+ Hayvan Ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı evcil hayvanınız yok. Randevu alabilmek için önce hayvanınızı ekleyin.
+    </div>
+}
+
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        var yaklasan = h.AsiKayitlari
+            .Where(a => a.SonrakiDozTarihi >= bugun)
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .FirstOrDefault();
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <partial name="_HayvanResmi" model="h" />
+                <div class="card-body">
+                    <h5 class="card-title mb-1">@h.Ad</h5>
+                    <p class="text-muted small mb-2">@h.Tur @(string.IsNullOrEmpty(h.Irk) ? "" : "· " + h.Irk) · @h.Kilo.ToString("0.##") kg</p>
+                    @if (yaklasan != null)
+                    {
+                        <p class="small mb-0">💉 Sıradaki aşı: <strong>@yaklasan.AsiAdi</strong> (@yaklasan.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))</p>
+                    }
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-primary">Detay</a>
+                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
