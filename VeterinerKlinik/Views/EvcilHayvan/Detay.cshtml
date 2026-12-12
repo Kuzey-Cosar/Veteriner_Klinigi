@@ -100,7 +100,10 @@
         }
 
         <!-- Randevu geçmişi -->
-        <h4 class="mt-4">📅 Randevular</h4>
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+            <h4 class="mb-0">📅 Randevular</h4>
+            <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@Model.Id" class="btn btn-success btn-sm">+ Randevu Al</a>
+        </div>
         @if (!randevular.Any())
         {
             <p class="text-muted">Bu hayvan için henüz randevu alınmamış.</p>
@@ -123,7 +126,7 @@
                             <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
                             <td>@r.Hizmet?.Ad</td>
                             <td>@r.Veteriner?.TamAd</td>
-                            <td>@r.Durum</td>
+                            <td><span class="badge @DurumGorunumu.Renk(r.Durum)">@DurumGorunumu.Metin(r.Durum)</span></td>
                         </tr>
                         @if (!string.IsNullOrEmpty(r.MuayeneNotu))
                         {

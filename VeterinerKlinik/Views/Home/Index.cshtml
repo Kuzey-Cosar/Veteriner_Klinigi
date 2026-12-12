@@ -10,4 +10,9 @@
         <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-success btn-lg me-2">Hemen Üye Ol</a>
         <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-success btn-lg">Giriş Yap</a>
     }
+    else if (User.IsInRole("Uye"))
+    {
+        <a asp-controller="Randevu" asp-action="Al" class="btn btn-success btn-lg me-2">Randevu Al</a>
+        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-success btn-lg">Hayvanlarım</a>
+    }
 </div>

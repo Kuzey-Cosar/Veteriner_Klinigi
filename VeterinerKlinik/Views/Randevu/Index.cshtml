@@ -1,0 +1,94 @@
+@model List<VeterinerKlinik.Models.Dtos.RandevuDto>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+    var gelecek = Model.Where(r => r.Baslangic >= simdi).OrderBy(r => r.Baslangic).ToList();
+    var gecmis = Model.Where(r => r.Baslangic < simdi).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Randevularım</h2>
+    <a asp-action="Al" class="btn btn-success">+ Randevu Al</a>
+</div>
+
+<h5>Yaklaşan</h5>
+@if (!gelecek.Any())
+{
+    <p class="text-muted">Yaklaşan randevunuz yok.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in gelecek)
+                {
+                    var durum = DurumGorunumu.Coz(r.Durum);
+                    <tr>
+                        <td>@r.Baslangic.ToString("dd.MM.yyyy ddd") <br /><strong>@r.Baslangic.ToString("HH:mm") - @r.Baslangic.AddMinutes(r.SureDakika).ToString("HH:mm")</strong></td>
+                        <td>@r.EvcilHayvan</td>
+                        <td>@r.Hizmet</td>
+                        <td>@r.Veteriner</td>
+                        <td>@r.Ucret.ToString("C0")</td>
+                        <td><span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span></td>
+                        <td class="text-end">
+                            @if (durum == RandevuDurumu.Bekliyor || durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post"
+                                      onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h5>Geçmiş</h5>
+@if (!gecmis.Any())
+{
+    <p class="text-muted">Geçmiş randevunuz yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle text-muted">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in gecmis)
+                {
+                    var durum = DurumGorunumu.Coz(r.Durum);
+                    <tr>
+                        <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan</td>
+                        <td>@r.Hizmet</td>
+                        <td>@r.Veteriner</td>
+                        <td><span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
