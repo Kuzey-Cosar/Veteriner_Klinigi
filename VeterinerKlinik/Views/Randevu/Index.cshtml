@@ -41,7 +41,13 @@ else
                         <td>@r.Hizmet</td>
                         <td>@r.Veteriner</td>
                         <td>@r.Ucret.ToString("C0")</td>
-                        <td><span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span></td>
+                        <td>
+                            <span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span>
+                            @if (!string.IsNullOrEmpty(r.RedNedeni))
+                            {
+                                <div class="small text-danger">@r.RedNedeni</div>
+                            }
+                        </td>
                         <td class="text-end">
                             @if (durum == RandevuDurumu.Bekliyor || durum == RandevuDurumu.Onaylandi)
                             {
@@ -85,8 +91,20 @@ else
                         <td>@r.EvcilHayvan</td>
                         <td>@r.Hizmet</td>
                         <td>@r.Veteriner</td>
-                        <td><span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span></td>
+                        <td>
+                            <span class="badge @DurumGorunumu.Renk(durum)">@DurumGorunumu.Metin(durum)</span>
+                            @if (!string.IsNullOrEmpty(r.RedNedeni))
+                            {
+                                <div class="small text-danger">@r.RedNedeni</div>
+                            }
+                        </td>
                     </tr>
+                    @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                    {
+                        <tr>
+                            <td colspan="5" class="small ps-4">📝 <strong>Muayene notu:</strong> @r.MuayeneNotu</td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

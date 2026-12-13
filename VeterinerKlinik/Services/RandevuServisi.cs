@@ -230,6 +230,10 @@ public class RandevuServisi
         if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
             return IslemSonucu<Randevu>.Hata("Muayene notu sadece onaylanmış randevulara girilebilir.");
 
+        // Henüz günü gelmemiş randevuya muayene notu girilemez
+        if (randevu.Baslangic.Date > DateTime.Today)
+            return IslemSonucu<Randevu>.Hata("Muayene notu randevu günü veya sonrasında girilebilir.");
+
         if (string.IsNullOrWhiteSpace(muayeneNotu))
             return IslemSonucu<Randevu>.Hata("Muayene notu boş olamaz.");
 
@@ -264,6 +268,36 @@ public class RandevuServisi
     // Listeleme
     // ---------------------------------------------------------------
 
+    // Admin ve veteriner panelleri için filtreli randevu listesi (LINQ ile).
+    // veterinerKullaniciId doluysa sadece o hekimin randevuları gelir.
+    public async Task<List<Randevu>> RandevulariFiltreleAsync(RandevuDurumu? durum, DateOnly? tarih,
+        int? veterinerId, string? veterinerKullaniciId = null)
+    {
+        var sorgu = _db.Randevular
+            .Include(r => r.EvcilHayvan).ThenInclude(e => e!.Sahip)
+            .Include(r => r.Hizmet)
+            .Include(r => r.Veteriner)
+            .AsQueryable();
+
+        if (veterinerKullaniciId != null)
+            sorgu = sorgu.Where(r => r.Veteriner!.KullaniciId == veterinerKullaniciId);
+
+        if (durum.HasValue)
+            sorgu = sorgu.Where(r => r.Durum == durum.Value);
+
+        if (tarih.HasValue)
+        {
+            var gunBasi = tarih.Value.ToDateTime(TimeOnly.MinValue);
+            var gunSonu = gunBasi.AddDays(1);
+            sorgu = sorgu.Where(r => r.Baslangic >= gunBasi && r.Baslangic < gunSonu);
+        }
+
+        if (veterinerId.HasValue)
+            sorgu = sorgu.Where(r => r.VeterinerId == veterinerId.Value);
+
+        return await sorgu.OrderBy(r => r.Baslangic).ToListAsync();
+    }
+
     // Üyenin tüm hayvanlarının randevuları (en yeni üstte)
     public async Task<List<RandevuDto>> UyeRandevulariAsync(string kullaniciId)
     {
@@ -279,7 +313,9 @@ public class RandevuServisi
                 Baslangic = r.Baslangic,
                 SureDakika = r.SureDakika,
                 Ucret = r.Ucret,
-                Durum = r.Durum.ToString()
+                Durum = r.Durum.ToString(),
+                RedNedeni = r.RedNedeni,
+                MuayeneNotu = r.MuayeneNotu
             })
             .ToListAsync();
     }

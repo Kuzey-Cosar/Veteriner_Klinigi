@@ -1,0 +1,132 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+    var hekim = (Veteriner)ViewBag.Hekim;
+    var bugun = DateTime.Today;
+
+    var bekleyenler = Model.Where(r => r.Durum == RandevuDurumu.Bekliyor && r.Baslangic >= DateTime.Now).ToList();
+    var bugunkuler = Model.Where(r => r.Baslangic.Date == bugun && r.Durum == RandevuDurumu.Onaylandi).ToList();
+    var notBekleyen = Model.Where(r => r.Baslangic.Date < bugun && r.Durum == RandevuDurumu.Onaylandi).ToList();
+    var yaklasan = Model.Where(r => r.Baslangic.Date > bugun && r.Durum == RandevuDurumu.Onaylandi).ToList();
+    var tamamlanan = Model.Where(r => r.Durum == RandevuDurumu.Tamamlandi).OrderByDescending(r => r.Baslangic).Take(10).ToList();
+}
+
+<h2 class="mb-1">Veteriner Paneli</h2>
+<p class="text-muted mb-4">Vet. Hek. @hekim.TamAd · @bugun.ToString("dd MMMM yyyy, dddd")</p>
+
+<!-- Onay bekleyenler -->
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning-subtle"><strong>⏳ Onay Bekleyen Randevular (@bekleyenler.Count)</strong></div>
+    <div class="card-body p-0">
+        @if (!bekleyenler.Any())
+        {
+            <p class="text-muted m-3">Onay bekleyen randevu yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle mb-0">
+                @foreach (var r in bekleyenler)
+                {
+                    <tr>
+                        <td class="ps-3 text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy ddd")<br /><strong>@r.Baslangic.ToString("HH:mm")-@r.Bitis.ToString("HH:mm")</strong></td>
+                        <td>@r.EvcilHayvan?.Ad <span class="small text-muted">(@r.EvcilHayvan?.Tur)</span><br /><span class="small text-muted">@r.EvcilHayvan?.Sahip?.AdSoyad</span></td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td class="text-end pe-3 text-nowrap">
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger red-btn" data-bs-toggle="modal" data-bs-target="#redModal"
+                                    data-action="@Url.Action("Reddet", new { id = r.Id })"
+                                    data-bilgi="@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")">Reddet</button>
+                        </td>
+                    </tr>
+                }
+            </table>
+        }
+    </div>
+</div>
+
+<!-- Bugün -->
+<div class="card mb-4 border-success">
+    <div class="card-header bg-success-subtle"><strong>📋 Bugünkü Randevular (@bugunkuler.Count)</strong></div>
+    <div class="card-body p-0">
+        @if (!bugunkuler.Any())
+        {
+            <p class="text-muted m-3">Bugün onaylı randevunuz yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle mb-0">
+                @foreach (var r in bugunkuler)
+                {
+                    <tr>
+                        <td class="ps-3"><strong>@r.Baslangic.ToString("HH:mm")-@r.Bitis.ToString("HH:mm")</strong></td>
+                        <td>@r.EvcilHayvan?.Ad <span class="small text-muted">(@r.EvcilHayvan?.Tur, @r.EvcilHayvan?.Sahip?.AdSoyad)</span></td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td class="text-end pe-3"><a asp-action="Muayene" asp-route-id="@r.Id" class="btn btn-sm btn-primary">Muayene / Not Gir</a></td>
+                    </tr>
+                }
+            </table>
+        }
+    </div>
+</div>
+
+@if (notBekleyen.Any())
+{
+    <div class="card mb-4 border-danger">
+        <div class="card-header bg-danger-subtle"><strong>📝 Muayene Notu Girilmemiş Geçmiş Randevular (@notBekleyen.Count)</strong></div>
+        <div class="card-body p-0">
+            <table class="table table-sm align-middle mb-0">
+                @foreach (var r in notBekleyen)
+                {
+                    <tr>
+                        <td class="ps-3">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td class="text-end pe-3"><a asp-action="Muayene" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Not Gir</a></td>
+                    </tr>
+                }
+            </table>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h5>Yaklaşan Onaylı Randevular</h5>
+        @if (!yaklasan.Any())
+        {
+            <p class="text-muted">Yok.</p>
+        }
+        <ul class="list-group">
+            @foreach (var r in yaklasan)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@r.Baslangic.ToString("dd.MM ddd HH:mm") · @r.EvcilHayvan?.Ad</span>
+                    <span class="text-muted small">@r.Hizmet?.Ad</span>
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="col-lg-6">
+        <h5>Son Tamamlanan Muayeneler</h5>
+        @if (!tamamlanan.Any())
+        {
+            <p class="text-muted">Yok.</p>
+        }
+        <ul class="list-group">
+            @foreach (var r in tamamlanan)
+            {
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>@r.Baslangic.ToString("dd.MM.yyyy") · <strong>@r.EvcilHayvan?.Ad</strong></span>
+                        <a asp-action="Muayene" asp-route-id="@r.Id" class="small">Notu düzenle</a>
+                    </div>
+                    <div class="small text-muted text-truncate">@r.MuayeneNotu</div>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+<partial name="_RedModal" />

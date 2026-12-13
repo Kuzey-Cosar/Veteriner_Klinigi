@@ -26,4 +26,6 @@ public class RandevuDto
     public int SureDakika { get; set; }
     public decimal Ucret { get; set; }
     public string Durum { get; set; } = string.Empty;
+    public string? RedNedeni { get; set; }
+    public string? MuayeneNotu { get; set; }
 }

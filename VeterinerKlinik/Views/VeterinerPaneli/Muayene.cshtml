@@ -1,0 +1,77 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Muayene";
+    var hayvan = Model.EvcilHayvan!;
+    var asilar = (List<AsiKaydi>)ViewBag.Asilar;
+    var oncekiler = (List<Randevu>)ViewBag.OncekiMuayeneler;
+}
+
+<a asp-action="Index" class="btn btn-sm btn-outline-secondary mb-3">← Panele Dön</a>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">@hayvan.Ad</h4>
+                <table class="table table-sm mb-0">
+                    <tr><th>Tür / Irk</th><td>@hayvan.Tur @(hayvan.Irk != null ? "/ " + hayvan.Irk : "")</td></tr>
+                    <tr><th>Doğum</th><td>@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td></tr>
+                    <tr><th>Kilo</th><td>@hayvan.Kilo.ToString("0.##") kg</td></tr>
+                    <tr><th>Sahibi</th><td>@hayvan.Sahip?.AdSoyad<br /><span class="small text-muted">@hayvan.Sahip?.PhoneNumber</span></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h6 class="mt-4">💉 Aşı Geçmişi</h6>
+        @if (!asilar.Any())
+        {
+            <p class="small text-muted">Aşı kaydı yok.</p>
+        }
+        <ul class="list-group list-group-flush small">
+            @foreach (var a in asilar)
+            {
+                <li class="list-group-item px-0">
+                    <strong>@a.AsiAdi</strong> · @a.YapildigiTarih.ToString("dd.MM.yyyy")
+                    @if (a.SonrakiDozTarihi != null)
+                    {
+                        <span class="text-muted">(sonraki: @a.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">@Model.Hizmet?.Ad</h5>
+                <p class="text-muted">
+                    @Model.Baslangic.ToString("dd.MM.yyyy dddd HH:mm") - @Model.Bitis.ToString("HH:mm") ·
+                    <span class="badge @DurumGorunumu.Renk(Model.Durum)">@DurumGorunumu.Metin(Model.Durum)</span>
+                </p>
+
+                <form asp-action="Muayene" asp-route-id="@Model.Id" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <label for="muayeneNotu" class="form-label fw-semibold">Muayene Notu</label>
+                    <textarea name="muayeneNotu" id="muayeneNotu" class="form-control" rows="6" maxlength="2000" required
+                              placeholder="Bulgular, tanı, uygulanan tedavi, öneriler...">@Model.MuayeneNotu</textarea>
+                    <div class="form-text">Kaydedince randevu "Tamamlandı" olur ve not hayvan sahibine görünür.</div>
+                    <button type="submit" class="btn btn-primary mt-2">Kaydet ve Tamamla</button>
+                </form>
+            </div>
+        </div>
+
+        <h6>Önceki Muayeneler</h6>
+        @if (!oncekiler.Any())
+        {
+            <p class="small text-muted">Bu hastanın klinikte önceki muayene kaydı yok.</p>
+        }
+        @foreach (var r in oncekiler)
+        {
+            <div class="border rounded p-2 mb-2 small">
+                <strong>@r.Baslangic.ToString("dd.MM.yyyy")</strong> · @r.Hizmet?.Ad · Vet. Hek. @r.Veteriner?.TamAd
+                <div class="mt-1">@r.MuayeneNotu</div>
+            </div>
+        }
+    </div>
+</div>

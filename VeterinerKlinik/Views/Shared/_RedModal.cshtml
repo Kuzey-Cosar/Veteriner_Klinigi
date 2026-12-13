@@ -1,0 +1,31 @@
+@* Randevu reddetme penceresi. "red-btn" sınıflı butonlar data-action ile formun adresini belirler. *@
+<div class="modal fade" id="redModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" class="modal-content" id="redFormu">
+            <div class="modal-header">
+                <h5 class="modal-title">Randevuyu Reddet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="redBilgi" class="text-muted small"></p>
+                <label for="neden" class="form-label">Red nedeni (hayvan sahibine gösterilir)</label>
+                <textarea name="neden" id="neden" class="form-control" rows="3" maxlength="250"
+                          placeholder="Örn: Hekim o gün izinli, lütfen başka bir gün seçin."></textarea>
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Reddet</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest(".red-btn");
+        if (!btn) return;
+        document.getElementById("redFormu").action = btn.dataset.action;
+        document.getElementById("redBilgi").textContent = btn.dataset.bilgi || "";
+        document.getElementById("neden").value = "";
+    });
+</script>
