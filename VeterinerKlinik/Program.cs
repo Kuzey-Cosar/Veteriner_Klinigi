@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models.Entities;
 using VeterinerKlinik.Services;
@@ -29,7 +30,28 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/YetkisizErisim";
+
+    // /api isteklerinde giriş sayfasına yönlendirme yerine 401/403 kodu dönsün
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
+
+// REST API dokümantasyonu (OpenAPI) - /scalar adresinden test edilebilir
+builder.Services.AddOpenApi();
 
 // İş kuralları servis katmanında (MVC, API ve MCP aynı servisleri kullanır)
 builder.Services.AddScoped<RandevuServisi>();
@@ -71,6 +93,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// API dokümanı ve test arayüzü sadece geliştirme ortamında açık
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();                 // /openapi/v1.json
+    app.MapScalarApiReference();      // /scalar
+}
 
 // Admin paneli Areas/Admin altında
 app.MapControllerRoute(
