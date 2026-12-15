@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models.Entities;
 using VeterinerKlinik.Services;
 
@@ -50,6 +51,23 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// MCP sunucusu: araçlar KlinikAraclari sınıfında, kimlik "Bearer token" ile doğrulanıyor
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, McpTokenHandler>(McpToken.Sema, null);
+
+builder.Services.AddAuthorization(options =>
+{
+    // /mcp ucu sadece geçerli token'ı olan Üyelere açık (çerez değil, token şeması)
+    options.AddPolicy("McpErisimi", policy => policy
+        .AddAuthenticationSchemes(McpToken.Sema)
+        .RequireAuthenticatedUser()
+        .RequireRole(Roller.Uye));
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<KlinikAraclari>();
+
 // REST API dokümantasyonu (OpenAPI) - /scalar adresinden test edilebilir
 builder.Services.AddOpenApi();
 
@@ -93,6 +111,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP ucu: http://localhost:5283/mcp (token zorunlu)
+app.MapMcp("/mcp").RequireAuthorization("McpErisimi");
 
 // API dokümanı ve test arayüzü sadece geliştirme ortamında açık
 if (app.Environment.IsDevelopment())

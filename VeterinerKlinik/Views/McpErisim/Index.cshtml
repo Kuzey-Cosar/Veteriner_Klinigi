@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı Erişimi";
+    var tokenVar = (bool)ViewBag.TokenVar;
+    var yeniToken = TempData["YeniToken"] as string;
+    var adres = (string)ViewBag.McpAdresi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2>🤖 Yapay Zekâ Asistanı Erişimi (MCP)</h2>
+        <p class="text-muted">
+            Claude Desktop, VS Code gibi bir yapay zekâ asistanını hesabınıza bağlayarak
+            "Pamuk'un bir sonraki aşısı ne zaman?" gibi soruları doğrudan asistana sorabilirsiniz.
+            Asistan yalnızca <strong>sizin</strong> hayvanlarınızın ve randevularınızın bilgisine erişir.
+        </p>
+
+        @if (yeniToken != null)
+        {
+            <div class="alert alert-success">
+                <strong>Token oluşturuldu.</strong> Bu değer <u>sadece bir kez</u> gösterilir, şimdi kopyalayın:
+                <div class="input-group mt-2">
+                    <input type="text" id="tokenAlani" class="form-control font-monospace" value="@yeniToken" readonly />
+                    <button class="btn btn-outline-success" type="button"
+                            onclick="navigator.clipboard.writeText(document.getElementById('tokenAlani').value); this.textContent='Kopyalandı';">Kopyala</button>
+                </div>
+            </div>
+        }
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Bağlantı Bilgileri</h5>
+                <table class="table table-sm mb-3">
+                    <tr><th style="width:35%">MCP sunucu adresi</th><td><code>@adres</code></td></tr>
+                    <tr><th>Taşıma türü</th><td>Streamable HTTP</td></tr>
+                    <tr><th>Yetkilendirme başlığı</th><td><code>Authorization: Bearer &lt;token&gt;</code></td></tr>
+                    <tr>
+                        <th>Token durumu</th>
+                        <td>
+                            @if (tokenVar)
+                            {
+                                <span class="badge text-bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Oluşturulmadı</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+
+                <form asp-action="Olustur" method="post" class="d-inline"
+                      onsubmit="return @(tokenVar ? "confirm('Yeni token oluşturulunca eskisi geçersiz olur. Devam edilsin mi?')" : "true");">
+                    <button type="submit" class="btn btn-primary">@(tokenVar ? "Yeni Token Oluştur" : "Token Oluştur")</button>
+                </form>
+                @if (tokenVar)
+                {
+                    <form asp-action="Sil" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Token'ı İptal Et</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Asistanın kullanabileceği araçlar</h5>
+                <ul class="mb-0">
+                    <li><code>uygun_saatler(hizmetId, tarih)</code> — o gün boş olan hekim ve saatler</li>
+                    <li><code>asi_takvimi(hayvanAdi)</code> — geçmiş ve yaklaşan aşılar</li>
+                    <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarih, saat)</code> — "Bekliyor" durumunda randevu talebi</li>
+                    <li><code>hizmetleri_listele()</code>, <code>hayvanlarim()</code>, <code>randevularim()</code> — yardımcı araçlar</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
