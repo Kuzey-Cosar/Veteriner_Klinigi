@@ -1,10 +1,28 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var hekimler = (List<Veteriner>)ViewBag.Hekimler;
 }
 
 <div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold">Pati Veteriner Kliniği</h1>
+    <h1 class="display-5 fw-bold">@(klinik?.Ad ?? "Pati Veteriner Kliniği")</h1>
     <p class="lead">Evcil dostunuz için online randevu alın, aşı takvimini takip edin.</p>
+    @if (klinik != null)
+    {
+        <p class="text-muted">
+            🕘 Her gün @klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")
+            @if (!string.IsNullOrEmpty(klinik.Telefon))
+            {
+                <span> · 📞 @klinik.Telefon</span>
+            }
+            @if (!string.IsNullOrEmpty(klinik.Adres))
+            {
+                <span> · 📍 @klinik.Adres</span>
+            }
+        </p>
+    }
+
     @if (User.Identity?.IsAuthenticated != true)
     {
         <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-success btn-lg me-2">Hemen Üye Ol</a>
@@ -15,4 +33,53 @@
         <a asp-controller="Randevu" asp-action="Al" class="btn btn-success btn-lg me-2">Randevu Al</a>
         <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-success btn-lg">Hayvanlarım</a>
     }
+    else if (User.IsInRole("Veteriner"))
+    {
+        <a asp-controller="VeterinerPaneli" asp-action="Index" class="btn btn-success btn-lg">Veteriner Paneline Git</a>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="btn btn-success btn-lg">Admin Paneline Git</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h4 class="mb-3">Hizmetlerimiz</h4>
+        <div class="list-group">
+            @foreach (var h in hizmetler)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>@h.Ad</strong>
+                        @if (!string.IsNullOrEmpty(h.Aciklama))
+                        {
+                            <div class="small text-muted">@h.Aciklama</div>
+                        }
+                    </div>
+                    <div class="text-end text-nowrap">
+                        <span class="badge text-bg-light">@h.SureDakika dk</span>
+                        <strong class="ms-2">@h.Ucret.ToString("C0")</strong>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h4 class="mb-3">Hekimlerimiz</h4>
+        @foreach (var v in hekimler)
+        {
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <strong>🩺 Vet. Hek. @v.TamAd</strong>
+                    <div>
+                        @foreach (var u in v.Uzmanliklar)
+                        {
+                            <span class="badge text-bg-info me-1">@u.Ad</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 </div>

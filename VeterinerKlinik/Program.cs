@@ -85,13 +85,18 @@ using (var scope = app.Services.CreateScope())
     await SeedData.VerileriEkleAsync(scope.ServiceProvider);
 }
 
-// Configure the HTTP request pipeline.
+// Geliştirme dışında beklenmeyen hatalar Türkçe hata sayfasına gider
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// 404/403 gibi durumlarda sayfalar için Türkçe durum sayfası.
+// /api ve /mcp istekleri hariç: onlar JSON/durum kodu dönmeye devam etsin.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api") && !context.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}"));
 
 // Tarih, saat ve para birimi Türkçe gösterilsin (₺, 10.12.2026 gibi)
 var turkce = new CultureInfo("tr-TR");
