@@ -75,7 +75,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<AsiServisi>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    // API cevaplarında Türkçe karakterler "\u015F" gibi kaçış koduna dönüşmesin
+    .AddJsonOptions(o => o.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping);
 
 var app = builder.Build();
 
