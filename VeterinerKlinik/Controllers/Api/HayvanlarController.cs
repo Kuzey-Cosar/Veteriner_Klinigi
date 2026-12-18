@@ -9,7 +9,6 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers.Api;
 
-// Üyenin kendi hayvanları. Giriş yapılmamışsa 401, başkasının hayvanıysa 404.
 [ApiController]
 [Route("api/hayvanlar")]
 [Produces("application/json")]
@@ -29,7 +28,6 @@ public class HayvanlarController : ControllerBase
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    /// <summary>Giriş yapan üyenin hayvanları. ?tur=Kedi ile filtrelenebilir.</summary>
     [HttpGet]
     public async Task<ActionResult<List<EvcilHayvanDto>>> Listele(string? tur)
     {
@@ -54,7 +52,6 @@ public class HayvanlarController : ControllerBase
         return Ok(liste);
     }
 
-    /// <summary>Bir evcil hayvanın aşı geçmişi ve yaklaşan aşıları.</summary>
     [HttpGet("{id:int}/asilar")]
     [ProducesResponseType(typeof(AsiTakvimiDto), 200)]
     [ProducesResponseType(typeof(HataDto), 404)]

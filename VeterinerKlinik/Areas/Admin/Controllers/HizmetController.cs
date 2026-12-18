@@ -69,7 +69,6 @@ public class HizmetController : Controller
         if (kayit == null)
             return NotFound();
 
-        // Sadece formdaki alanları güncelliyoruz (overposting'e karşı)
         kayit.Ad = hizmet.Ad;
         kayit.Aciklama = hizmet.Aciklama;
         kayit.SureDakika = hizmet.SureDakika;
@@ -98,7 +97,6 @@ public class HizmetController : Controller
         if (hizmet == null)
             return NotFound();
 
-        // Randevusu olan hizmet silinemez (geçmiş kayıtlar bozulmasın)
         if (await _db.Randevular.AnyAsync(r => r.HizmetId == id))
         {
             TempData["Hata"] = "Bu hizmete ait randevular olduğu için silinemez.";

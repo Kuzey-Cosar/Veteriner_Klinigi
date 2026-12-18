@@ -9,7 +9,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Mcp;
 
-// "Authorization: Bearer vk_..." başlığını okuyup kullanıcıyı bulan kimlik doğrulama sınıfı
 public class McpTokenHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     private readonly UygulamaDbContext _db;
@@ -33,7 +32,6 @@ public class McpTokenHandler : AuthenticationHandler<AuthenticationSchemeOptions
         if (string.IsNullOrEmpty(token))
             return AuthenticateResult.Fail("Token boş.");
 
-        // Gelen token'ın özeti veritabanındaki özetle karşılaştırılıyor
         var ozet = McpToken.Ozet(token);
         var kayit = await _db.UserTokens.FirstOrDefaultAsync(t =>
             t.LoginProvider == McpToken.Saglayici && t.Name == McpToken.TokenAdi && t.Value == ozet);

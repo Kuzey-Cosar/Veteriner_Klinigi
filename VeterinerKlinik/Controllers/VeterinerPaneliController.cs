@@ -8,7 +8,6 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers;
 
-// Veteriner hekimin paneli: sadece KENDİ randevularını görür, onaylar/reddeder ve muayene notu girer
 [Authorize(Roles = Roller.Veteriner)]
 public class VeterinerPaneliController : Controller
 {
@@ -36,7 +35,6 @@ public class VeterinerPaneliController : Controller
         }
         ViewBag.Hekim = hekim;
 
-        // Sadece bu hekime ait randevular (servis, KullaniciId'ye göre filtreliyor)
         var hepsi = await _randevuServisi.RandevulariFiltreleAsync(null, null, null, KullaniciId);
         return View(hepsi);
     }
@@ -45,7 +43,6 @@ public class VeterinerPaneliController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Onayla(int id)
     {
-        // adminMi: false → servis, randevunun bu hekime ait olduğunu kontrol ediyor
         var sonuc = await _randevuServisi.OnaylaAsync(id, KullaniciId, adminMi: false);
         TempData[sonuc.Basarili ? "Basari" : "Hata"] = sonuc.Mesaj;
         return RedirectToAction(nameof(Index));
@@ -61,7 +58,6 @@ public class VeterinerPaneliController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Muayene sayfası: hasta bilgisi, aşı geçmişi, önceki notlar ve not girişi
     public async Task<IActionResult> Muayene(int id)
     {
         var randevu = await BenimRandevumAsync(id);
@@ -93,7 +89,6 @@ public class VeterinerPaneliController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Başka hekimin randevusu açılamaz
     private Task<Randevu?> BenimRandevumAsync(int id)
         => _db.Randevular
             .Include(r => r.EvcilHayvan).ThenInclude(e => e!.Sahip)
@@ -103,7 +98,6 @@ public class VeterinerPaneliController : Controller
 
     private async Task HastaBilgileriniDoldur(Randevu randevu)
     {
-        // Hekim, hastanın aşı geçmişini ve klinikteki önceki muayene notlarını görebilir
         ViewBag.Asilar = await _db.AsiKayitlari
             .Where(a => a.EvcilHayvanId == randevu.EvcilHayvanId)
             .OrderByDescending(a => a.YapildigiTarih)

@@ -17,7 +17,6 @@ public class HizmetlerController : ControllerBase
         _db = db;
     }
 
-    /// <summary>Tüm hizmetler. ?maksUcret=1000 ile ücrete göre filtrelenebilir.</summary>
     [HttpGet]
     public async Task<ActionResult<List<HizmetDto>>> Listele(decimal? maksUcret)
     {
@@ -38,10 +37,9 @@ public class HizmetlerController : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(liste);   // 200
+        return Ok(liste);
     }
 
-    /// <summary>Tek hizmet. Yoksa 404.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(HizmetDto), 200)]
     [ProducesResponseType(typeof(HataDto), 404)]
@@ -60,7 +58,7 @@ public class HizmetlerController : ControllerBase
             .FirstOrDefaultAsync();
 
         if (hizmet == null)
-            return NotFound(new HataDto($"{id} numaralı hizmet bulunamadı."));   // 404
+            return NotFound(new HataDto($"{id} numaralı hizmet bulunamadı."));
 
         return Ok(hizmet);
     }

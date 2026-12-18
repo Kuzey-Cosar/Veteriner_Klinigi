@@ -8,7 +8,6 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Areas.Admin.Controllers;
 
-// Admin tüm randevuları görür, filtreler, onaylar/reddeder ve silebilir
 [Area("Admin")]
 [Authorize(Roles = Roller.Admin)]
 public class RandevuController : Controller
@@ -26,7 +25,6 @@ public class RandevuController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // Filtreler: durum, tarih, hekim (hepsi isteğe bağlı)
     public async Task<IActionResult> Index(RandevuDurumu? durum, DateOnly? tarih, int? veterinerId)
     {
         ViewBag.Durum = durum;
@@ -82,7 +80,6 @@ public class RandevuController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Filtreli listeye geri dönmek için (sadece site içi adres kabul edilir)
     private IActionResult GeriDon(string? returnUrl)
         => !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl)

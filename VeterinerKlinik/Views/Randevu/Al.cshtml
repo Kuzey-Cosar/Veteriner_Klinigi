@@ -56,7 +56,6 @@
                 </div>
             </div>
 
-            <!-- Seçilen saat ve hekim buraya yazılıyor -->
             <input type="hidden" asp-for="VeterinerId" />
             <input type="hidden" asp-for="Saat" />
 
@@ -75,7 +74,6 @@
         $(function () {
             var $alan = $("#saatAlani");
 
-            // Hizmet veya tarih değişince önceki seçimi temizle
             function secimiTemizle() {
                 $("#VeterinerId").val("");
                 $("#Saat").val("");
@@ -127,7 +125,6 @@
                 $alan.html('<p class="text-muted mb-0">Seçim değişti, "Uygun Saatleri Göster" butonuna tekrar basın.</p>');
             });
 
-            // Saat butonuna tıklanınca gizli alanları doldur
             $alan.on("click", ".saat-btn", function () {
                 $(".saat-btn").removeClass("active");
                 $(this).addClass("active");
@@ -140,7 +137,6 @@
                 $("#secimOzeti").text(tarih + " " + $(this).data("saat") + " · " + $(this).data("vet-adi"));
             });
 
-            // Sayfa hata ile geri döndüyse saatleri tekrar yükle
             if ($("#HizmetId").val() && $("#Tarih").val()) {
                 saatleriGetir();
             }

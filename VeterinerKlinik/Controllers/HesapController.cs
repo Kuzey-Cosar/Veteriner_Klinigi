@@ -40,7 +40,6 @@ public class HesapController : Controller
             return View(model);
         }
 
-        // Açık yönlendirme saldırısına karşı sadece site içi adreslere dön
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);
 
@@ -73,7 +72,6 @@ public class HesapController : Controller
             return View(model);
         }
 
-        // Siteden kayıt olan herkes "Uye" (hayvan sahibi) rolünde başlar
         await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
         await _signInManager.SignInAsync(kullanici, isPersistent: false);
 

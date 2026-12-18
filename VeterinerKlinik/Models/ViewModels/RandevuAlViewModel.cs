@@ -17,7 +17,6 @@ public class RandevuAlViewModel
     [Display(Name = "Tarih")]
     public DateOnly? Tarih { get; set; }
 
-    // Aşağıdaki iki alan, uygun saatler listesinden bir saate tıklanınca JavaScript ile doluyor
     [Required(ErrorMessage = "Listeden bir hekim ve saat seçiniz.")]
     public int? VeterinerId { get; set; }
 
@@ -25,7 +24,6 @@ public class RandevuAlViewModel
     [RegularExpression(@"^\d{2}:\d{2}$", ErrorMessage = "Saat formatı hatalı.")]
     public string? Saat { get; set; }
 
-    // Form açılır listeleri
     public List<EvcilHayvan> Hayvanlarim { get; set; } = new();
     public List<Hizmet> Hizmetler { get; set; } = new();
 }

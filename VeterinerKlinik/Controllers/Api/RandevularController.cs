@@ -25,7 +25,6 @@ public class RandevularController : ControllerBase
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    /// <summary>Giriş yapan üyenin randevuları. ?durum=Bekliyor ile filtrelenebilir.</summary>
     [HttpGet]
     public async Task<ActionResult<List<RandevuDto>>> Listele(RandevuDurumu? durum)
     {
@@ -37,7 +36,6 @@ public class RandevularController : ControllerBase
         return Ok(liste);
     }
 
-    /// <summary>Tek randevu (sadece kendi randevusu). Yoksa 404.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(RandevuDto), 200)]
     [ProducesResponseType(typeof(HataDto), 404)]
@@ -50,17 +48,11 @@ public class RandevularController : ControllerBase
         return Ok(randevu);
     }
 
-    /// <summary>
-    /// Yeni randevu talebi ("Bekliyor" durumunda oluşur).
-    /// Başarılıysa 201 + Location başlığı, çakışma/müsaitlik sorunu varsa 400 ve nedeni döner.
-    /// </summary>
     [HttpPost]
     [ProducesResponseType(typeof(RandevuDto), 201)]
     [ProducesResponseType(typeof(HataDto), 400)]
     public async Task<ActionResult<RandevuDto>> Olustur([FromBody] RandevuIstekDto istek)
     {
-        // [ApiController] sayesinde eksik/hatalı alan varsa buraya gelmeden otomatik 400 döner
-
         var sonuc = await _randevuServisi.RandevuOlusturAsync(new RandevuOlusturDto
         {
             EvcilHayvanId = istek.EvcilHayvanId,
@@ -70,13 +62,12 @@ public class RandevularController : ControllerBase
         }, KullaniciId);
 
         if (!sonuc.Basarili)
-            return BadRequest(new HataDto(sonuc.Mesaj));   // 400
+            return BadRequest(new HataDto(sonuc.Mesaj));
 
         var dto = (await _randevuServisi.UyeRandevulariAsync(KullaniciId)).First(r => r.Id == sonuc.Veri!.Id);
-        return CreatedAtAction(nameof(Getir), new { id = dto.Id }, dto);   // 201
+        return CreatedAtAction(nameof(Getir), new { id = dto.Id }, dto);
     }
 
-    /// <summary>Randevuyu iptal eder. Başarılıysa 204, iptal edilemiyorsa 400.</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(typeof(HataDto), 400)]
@@ -86,6 +77,6 @@ public class RandevularController : ControllerBase
         if (!sonuc.Basarili)
             return BadRequest(new HataDto(sonuc.Mesaj));
 
-        return NoContent();   // 204
+        return NoContent();
     }
 }

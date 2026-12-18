@@ -91,7 +91,6 @@ public class UzmanlikController : Controller
         if (uzmanlik == null)
             return NotFound();
 
-        // Hekimlerle olan bağlantıları ara tablodan otomatik silinir
         _db.Uzmanliklar.Remove(uzmanlik);
         await _db.SaveChangesAsync();
         TempData["Basari"] = "Uzmanlık alanı silindi.";

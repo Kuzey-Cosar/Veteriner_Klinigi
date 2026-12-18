@@ -3,14 +3,12 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Models.ViewModels;
 
-// Bir hekimin haftalık çalışma saatleri sayfası
 public class MusaitlikViewModel
 {
     public Veteriner Veteriner { get; set; } = null!;
     public Klinik? Klinik { get; set; }
     public List<MusaitlikSaati> Saatler { get; set; } = new();
 
-    // Yeni aralık ekleme formu
     public YeniMusaitlik Yeni { get; set; } = new();
 }
 

@@ -2,7 +2,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Data;
 
-// Randevu durumlarını ekranda Türkçe ve renkli göstermek için
 public static class DurumGorunumu
 {
     public static string Metin(RandevuDurumu durum) => durum switch
@@ -15,7 +14,6 @@ public static class DurumGorunumu
         _ => durum.ToString()
     };
 
-    // Bootstrap badge renkleri
     public static string Renk(RandevuDurumu durum) => durum switch
     {
         RandevuDurumu.Bekliyor => "text-bg-warning",
@@ -25,7 +23,6 @@ public static class DurumGorunumu
         _ => "text-bg-secondary"
     };
 
-    // DTO'larda durum string olarak tutuluyor
     public static RandevuDurumu Coz(string durum)
         => Enum.TryParse<RandevuDurumu>(durum, out var d) ? d : RandevuDurumu.Bekliyor;
 }

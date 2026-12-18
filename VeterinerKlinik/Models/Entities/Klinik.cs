@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models.Entities;
 
-// Tek klinik üzerinde çalışılıyor; tabloda tek kayıt bulunur ve Admin düzenler.
 public class Klinik
 {
     public int Id { get; set; }

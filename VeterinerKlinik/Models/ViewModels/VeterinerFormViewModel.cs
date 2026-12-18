@@ -3,7 +3,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Models.ViewModels;
 
-// Veteriner ekleme/düzenleme formu. Hekim bilgisi + giriş hesabı + uzmanlık ve hizmet seçimi
 public class VeterinerFormViewModel
 {
     public int Id { get; set; }
@@ -27,7 +26,6 @@ public class VeterinerFormViewModel
     [Display(Name = "Giriş E-postası")]
     public string Email { get; set; } = string.Empty;
 
-    // Eklerken zorunlu, düzenlerken boş bırakılırsa şifre değişmez (controller'da kontrol ediliyor)
     [StringLength(50, MinimumLength = 3, ErrorMessage = "Şifre en az 3 karakter olmalıdır.")]
     [DataType(DataType.Password)]
     [Display(Name = "Şifre")]
@@ -39,7 +37,6 @@ public class VeterinerFormViewModel
     [Display(Name = "Verebildiği Hizmetler")]
     public List<int> SeciliHizmetler { get; set; } = new();
 
-    // Formda checkbox listelerini doldurmak için
     public List<Uzmanlik> TumUzmanliklar { get; set; } = new();
     public List<Hizmet> TumHizmetler { get; set; } = new();
 }

@@ -5,11 +5,8 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Services;
 
-// Randevu ile ilgili bütün iş kuralları burada.
-// MVC controller'ları, REST API ve MCP araçları hep bu sınıfı kullanır.
 public class RandevuServisi
 {
-    // Randevu başlangıçları 15 dakikalık adımlarla önerilir
     private const int SaatAdimiDakika = 15;
 
     private readonly UygulamaDbContext _db;
@@ -19,12 +16,8 @@ public class RandevuServisi
         _db = db;
     }
 
-    // Çakışma kontrolünde sadece bu durumdaki randevular dolu sayılır
     private static readonly RandevuDurumu[] AktifDurumlar = { RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi };
 
-    // ---------------------------------------------------------------
-    // Uygun saatler: seçilen gün, seçilen hizmeti verebilen hekimlerin boş saatleri
-    // ---------------------------------------------------------------
     public async Task<IslemSonucu<List<UygunSaatDto>>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null)
     {
         var hizmet = await _db.Hizmetler.FindAsync(hizmetId);
@@ -34,7 +27,6 @@ public class RandevuServisi
         if (tarih < DateOnly.FromDateTime(DateTime.Now))
             return IslemSonucu<List<UygunSaatDto>>.Hata("Geçmiş bir tarih için randevu alınamaz.");
 
-        // Bu hizmeti veren hekimler ve o güne ait müsaitlik aralıkları
         var sorgu = _db.Veterinerler
             .Include(v => v.MusaitlikSaatleri)
             .Where(v => v.Hizmetler.Any(h => h.Id == hizmetId));
@@ -44,7 +36,6 @@ public class RandevuServisi
 
         var hekimler = await sorgu.ToListAsync();
 
-        // O günkü dolu randevuları tek sorguda çekiyoruz
         var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
         var gunSonu = gunBasi.AddDays(1);
         var hekimIdleri = hekimler.Select(h => h.Id).ToList();
@@ -67,7 +58,6 @@ public class RandevuServisi
                 var baslangic = tarih.ToDateTime(aralik.Baslangic);
                 var aralikSonu = tarih.ToDateTime(aralik.Bitis);
 
-                // Hizmet süresi aralığın dışına taşmayacak şekilde 15'er dakika ilerle
                 while (baslangic.AddMinutes(hizmet.SureDakika) <= aralikSonu)
                 {
                     var bitis = baslangic.AddMinutes(hizmet.SureDakika);
@@ -86,12 +76,8 @@ public class RandevuServisi
         return IslemSonucu<List<UygunSaatDto>>.Tamam(sonuc);
     }
 
-    // ---------------------------------------------------------------
-    // Randevu oluşturma (üye). Randevu "Bekliyor" durumunda oluşur.
-    // ---------------------------------------------------------------
     public async Task<IslemSonucu<Randevu>> RandevuOlusturAsync(RandevuOlusturDto istek, string kullaniciId)
     {
-        // Hayvan bu kullanıcıya ait olmalı (başkasının hayvanına randevu alınamaz)
         var hayvan = await _db.EvcilHayvanlar
             .FirstOrDefaultAsync(e => e.Id == istek.EvcilHayvanId && e.SahipId == kullaniciId);
         if (hayvan == null)
@@ -133,8 +119,6 @@ public class RandevuServisi
         return IslemSonucu<Randevu>.Tamam(randevu, "Randevu talebiniz alındı, onay bekliyor.");
     }
 
-    // Hekim o saatte çalışıyor mu ve başka randevusu var mı?
-    // Sorun varsa nedenini döndürür, yoksa null döner.
     private async Task<string?> UygunlukKontrolEtAsync(Veteriner hekim, DateTime baslangic, int sureDakika)
     {
         var bitis = baslangic.AddMinutes(sureDakika);
@@ -146,7 +130,6 @@ public class RandevuServisi
         var basSaat = TimeOnly.FromDateTime(baslangic);
         var bitSaat = TimeOnly.FromDateTime(bitis);
 
-        // Hizmetin tamamı tek bir müsaitlik aralığına sığmalı
         var musait = hekim.MusaitlikSaatleri.Any(m =>
             m.Gun == tarih.DayOfWeek && m.Baslangic <= basSaat && bitSaat <= m.Bitis && bitis.Date == baslangic.Date);
         if (!musait)
@@ -167,15 +150,9 @@ public class RandevuServisi
         return null;
     }
 
-    // İki zaman aralığı çakışıyor mu? [a, b) ile [c, d) çakışır <=> a < d ve c < b
     private static bool CakisiyorMu(List<Randevu> randevular, DateTime baslangic, DateTime bitis)
         => randevular.Any(r => r.Baslangic < bitis && baslangic < r.Bitis);
 
-    // ---------------------------------------------------------------
-    // Onay / Red / Tamamlama / İptal
-    // ---------------------------------------------------------------
-
-    // Admin her randevuyu, veteriner sadece kendi randevusunu yönetebilir
     private async Task<Randevu?> YonetilebilirRandevuGetirAsync(int randevuId, string kullaniciId, bool adminMi)
     {
         var randevu = await _db.Randevular
@@ -220,7 +197,6 @@ public class RandevuServisi
         return IslemSonucu<Randevu>.Tamam(randevu, "Randevu reddedildi.");
     }
 
-    // Muayene bitince hekim notunu girer ve randevu "Tamamlandı" olur
     public async Task<IslemSonucu<Randevu>> TamamlaAsync(int randevuId, string kullaniciId, bool adminMi, string muayeneNotu)
     {
         var randevu = await YonetilebilirRandevuGetirAsync(randevuId, kullaniciId, adminMi);
@@ -230,7 +206,6 @@ public class RandevuServisi
         if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
             return IslemSonucu<Randevu>.Hata("Muayene notu sadece onaylanmış randevulara girilebilir.");
 
-        // Henüz günü gelmemiş randevuya muayene notu girilemez
         if (randevu.Baslangic.Date > DateTime.Today)
             return IslemSonucu<Randevu>.Hata("Muayene notu randevu günü veya sonrasında girilebilir.");
 
@@ -243,7 +218,6 @@ public class RandevuServisi
         return IslemSonucu<Randevu>.Tamam(randevu, "Muayene notu kaydedildi.");
     }
 
-    // Üye kendi randevusunu, başlamadan önce iptal edebilir
     public async Task<IslemSonucu<Randevu>> IptalEtAsync(int randevuId, string kullaniciId)
     {
         var randevu = await _db.Randevular
@@ -264,12 +238,6 @@ public class RandevuServisi
         return IslemSonucu<Randevu>.Tamam(randevu, "Randevu iptal edildi.");
     }
 
-    // ---------------------------------------------------------------
-    // Listeleme
-    // ---------------------------------------------------------------
-
-    // Admin ve veteriner panelleri için filtreli randevu listesi (LINQ ile).
-    // veterinerKullaniciId doluysa sadece o hekimin randevuları gelir.
     public async Task<List<Randevu>> RandevulariFiltreleAsync(RandevuDurumu? durum, DateOnly? tarih,
         int? veterinerId, string? veterinerKullaniciId = null)
     {
@@ -298,7 +266,6 @@ public class RandevuServisi
         return await sorgu.OrderBy(r => r.Baslangic).ToListAsync();
     }
 
-    // Üyenin tüm hayvanlarının randevuları (en yeni üstte)
     public async Task<List<RandevuDto>> UyeRandevulariAsync(string kullaniciId)
     {
         return await _db.Randevular

@@ -15,7 +15,6 @@ public class Veteriner
     [Phone, StringLength(20)]
     public string? Telefon { get; set; }
 
-    // Hekimin giriş yaptığı Identity hesabı (Veteriner rolünde)
     public string? KullaniciId { get; set; }
     public Kullanici? Kullanici { get; set; }
 

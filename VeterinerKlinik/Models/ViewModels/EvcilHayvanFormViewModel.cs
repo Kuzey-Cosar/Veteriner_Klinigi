@@ -32,9 +32,7 @@ public class EvcilHayvanFormViewModel
     [Display(Name = "Fotoğraf (isteğe bağlı)")]
     public IFormFile? Fotograf { get; set; }
 
-    // Düzenlemede mevcut fotoğrafı göstermek için
     public string? MevcutFotograf { get; set; }
 
-    // Formdaki tür seçenekleri
     public static readonly string[] Turler = { "Kedi", "Köpek", "Kuş", "Tavşan", "Hamster", "Balık", "Sürüngen", "Diğer" };
 }

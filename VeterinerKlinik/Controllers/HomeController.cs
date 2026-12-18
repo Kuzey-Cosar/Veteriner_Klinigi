@@ -15,7 +15,6 @@ public class HomeController : Controller
         _db = db;
     }
 
-    // Ana sayfa: klinik bilgisi, hizmetler ve hekimler herkese açık
     public async Task<IActionResult> Index()
     {
         ViewBag.Klinik = await _db.Klinikler.FirstOrDefaultAsync();
@@ -27,7 +26,6 @@ public class HomeController : Controller
         return View();
     }
 
-    // 404, 403 gibi durum kodları için Türkçe sayfa
     public IActionResult Durum(int kod)
     {
         Response.StatusCode = kod;

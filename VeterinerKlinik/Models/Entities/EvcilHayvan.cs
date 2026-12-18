@@ -10,7 +10,7 @@ public class EvcilHayvan
     public string Ad { get; set; } = string.Empty;
 
     [Required, StringLength(50)]
-    public string Tur { get; set; } = string.Empty;   // Kedi, Köpek, Kuş...
+    public string Tur { get; set; } = string.Empty;
 
     [StringLength(50)]
     public string? Irk { get; set; }
@@ -22,7 +22,6 @@ public class EvcilHayvan
 
     public string? FotografYolu { get; set; }
 
-    // Hayvanın sahibi. Yetki kontrolleri bu alan üzerinden yapılır.
     [Required]
     public string SahipId { get; set; } = string.Empty;
     public Kullanici? Sahip { get; set; }

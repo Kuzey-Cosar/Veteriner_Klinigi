@@ -11,10 +11,6 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Mcp;
 
-// Yapay zekâ asistanının çağırabileceği araçlar.
-// - İş kuralları MVC ve REST API ile aynı servislerde (RandevuServisi, AsiServisi).
-// - ClaimsPrincipal parametresini MCP SDK'sı doldurur (token sahibi kullanıcı).
-//   Bu parametre asistana gösterilmez; asistan başka birinin verisini isteyemez.
 [McpServerToolType]
 public class KlinikAraclari
 {
@@ -22,7 +18,7 @@ public class KlinikAraclari
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping   // Türkçe karakterler bozulmasın
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
     private readonly UygulamaDbContext _db;
@@ -42,9 +38,6 @@ public class KlinikAraclari
 
     private static string Json(object nesne) => JsonSerializer.Serialize(nesne, JsonAyarlari);
 
-    // ------------------------------------------------------------------
-    // 1) uygun_saatler (okuma)
-    // ------------------------------------------------------------------
     [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
     [Description("Belirtilen gün, seçilen hizmet için boş olan veteriner hekimleri ve başlangıç saatlerini listeler. " +
                  "Hizmet numarasını bilmiyorsan önce hizmetleri_listele aracını çağır.")]
@@ -65,9 +58,6 @@ public class KlinikAraclari
         return Json(new { tarih = gun.ToString("yyyy-MM-dd"), hekimler = sonuc.Veri });
     }
 
-    // ------------------------------------------------------------------
-    // 2) asi_takvimi (okuma)
-    // ------------------------------------------------------------------
     [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
     [Description("Kullanıcının evcil hayvanının yapılmış ve yaklaşan aşılarını döner. " +
                  "Örn: 'Pamuk'un bir sonraki aşısı ne zaman?' sorusu için kullanılır.")]
@@ -75,7 +65,6 @@ public class KlinikAraclari
         ClaimsPrincipal? kullanici,
         [Description("Evcil hayvanın adı, örn: Pamuk")] string hayvanAdi)
     {
-        // Sadece token sahibinin hayvanları arasında arama yapılır
         var sonuc = await _asiServisi.AsiTakvimiGetirAsync(hayvanAdi, KullaniciId(kullanici));
         if (!sonuc.Basarili)
             return sonuc.Mesaj;
@@ -83,9 +72,6 @@ public class KlinikAraclari
         return Json(sonuc.Veri!);
     }
 
-    // ------------------------------------------------------------------
-    // 3) randevu_olustur (YAZMA)
-    // ------------------------------------------------------------------
     [McpServerTool(Name = "randevu_olustur", Destructive = false)]
     [Description("Kullanıcının evcil hayvanı için 'Bekliyor' durumunda randevu talebi oluşturur. " +
                  "Saat dolu, hekim o saatte çalışmıyor veya hizmeti vermiyorsa nedenini açıklar. " +
@@ -111,7 +97,6 @@ public class KlinikAraclari
         if (hayvan == null)
             return $"Randevu oluşturulamadı: '{hayvanAdi}' adında bir evcil hayvanınız yok.";
 
-        // Çakışma, müsaitlik ve hizmet kontrolleri MVC ile aynı servis metodunda
         var sonuc = await _randevuServisi.RandevuOlusturAsync(new RandevuOlusturDto
         {
             EvcilHayvanId = hayvan.Id,
@@ -136,9 +121,6 @@ public class KlinikAraclari
         });
     }
 
-    // ------------------------------------------------------------------
-    // Yardımcı araçlar (asistanın id'leri bulabilmesi için)
-    // ------------------------------------------------------------------
     [McpServerTool(Name = "hizmetleri_listele", ReadOnly = true)]
     [Description("Klinikteki hizmetleri numarası, süresi ve ücretiyle listeler.")]
     public async Task<string> HizmetleriListele()

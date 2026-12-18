@@ -6,7 +6,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Areas.Admin.Controllers;
 
-// Tek klinik olduğu için sadece görüntüleme ve düzenleme var
 [Area("Admin")]
 [Authorize(Roles = Roller.Admin)]
 public class KlinikController : Controller

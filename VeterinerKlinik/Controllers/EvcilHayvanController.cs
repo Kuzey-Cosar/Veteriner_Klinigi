@@ -9,13 +9,10 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin kendi evcil hayvanları ve aşı kayıtları.
-// ÖNEMLİ: Her sorguda SahipId == giriş yapan kullanıcı kontrolü var.
-// Adres çubuğunda id değiştirilse bile başkasının hayvanı bulunamaz (404 döner).
 [Authorize(Roles = Roller.Uye)]
 public class EvcilHayvanController : Controller
 {
-    private const long MaksFotografBoyutu = 2 * 1024 * 1024; // 2 MB
+    private const long MaksFotografBoyutu = 2 * 1024 * 1024;
     private static readonly string[] IzinliUzantilar = { ".jpg", ".jpeg", ".png", ".webp" };
 
     private readonly UygulamaDbContext _db;
@@ -34,11 +31,8 @@ public class EvcilHayvanController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // Sadece giriş yapan üyenin hayvanını getirir, başkasınınkini getirmez
     private Task<EvcilHayvan?> BenimHayvanimAsync(int id)
         => _db.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Id == id && e.SahipId == KullaniciId);
-
-    // ---------------- Hayvanlar ----------------
 
     public async Task<IActionResult> Index()
     {
@@ -56,7 +50,6 @@ public class EvcilHayvanController : Controller
         if (hayvan == null)
             return NotFound();
 
-        // Aşı takvimi servis katmanından geliyor (API ve MCP de aynı metodu kullanacak)
         var takvim = await _asiServisi.AsiTakvimiGetirAsync(id, KullaniciId);
         ViewBag.Takvim = takvim.Veri;
 
@@ -87,7 +80,7 @@ public class EvcilHayvanController : Controller
             Irk = model.Irk,
             DogumTarihi = model.DogumTarihi!.Value,
             Kilo = model.Kilo!.Value,
-            SahipId = KullaniciId   // sahibi formdan değil, oturumdan alınır
+            SahipId = KullaniciId
         };
 
         if (model.Fotograf != null)
@@ -178,14 +171,12 @@ public class EvcilHayvanController : Controller
         }
 
         FotografSil(hayvan.FotografYolu);
-        _db.EvcilHayvanlar.Remove(hayvan);   // aşı kayıtları cascade ile silinir
+        _db.EvcilHayvanlar.Remove(hayvan);
         await _db.SaveChangesAsync();
 
         TempData["Basari"] = $"{hayvan.Ad} silindi.";
         return RedirectToAction(nameof(Index));
     }
-
-    // ---------------- Aşı kayıtları ----------------
 
     public async Task<IActionResult> AsiEkle(int id)
     {
@@ -218,7 +209,7 @@ public class EvcilHayvanController : Controller
 
         _db.AsiKayitlari.Add(new AsiKaydi
         {
-            EvcilHayvanId = hayvan.Id,   // formdaki değere güvenmiyoruz
+            EvcilHayvanId = hayvan.Id,
             AsiAdi = asi.AsiAdi.Trim(),
             YapildigiTarih = asi.YapildigiTarih,
             SonrakiDozTarihi = asi.SonrakiDozTarihi
@@ -281,13 +272,10 @@ public class EvcilHayvanController : Controller
         return RedirectToAction(nameof(Detay), new { id = hayvanId });
     }
 
-    // Aşı kaydı da hayvan üzerinden sahibine bağlı
     private Task<AsiKaydi?> BenimAsimAsync(int id)
         => _db.AsiKayitlari
             .Include(a => a.EvcilHayvan)
             .FirstOrDefaultAsync(a => a.Id == id && a.EvcilHayvan!.SahipId == KullaniciId);
-
-    // ---------------- Kontroller ----------------
 
     private void FormKontrol(EvcilHayvanFormViewModel model)
     {
@@ -321,15 +309,11 @@ public class EvcilHayvanController : Controller
             ModelState.AddModelError(nameof(asi.SonrakiDozTarihi), "Sonraki doz, yapıldığı tarihten sonra olmalıdır.");
     }
 
-    // ---------------- Fotoğraf işlemleri ----------------
-
-    // wwwroot/uploads/hayvanlar klasörüne rastgele isimle kaydeder
     private async Task<string> FotografKaydetAsync(IFormFile dosya)
     {
         var klasor = Path.Combine(_env.WebRootPath, "uploads", "hayvanlar");
         Directory.CreateDirectory(klasor);
 
-        // Kullanıcının verdiği dosya adı kullanılmaz (güvenlik için)
         var dosyaAdi = $"{Guid.NewGuid()}{Path.GetExtension(dosya.FileName).ToLowerInvariant()}";
         using (var akis = new FileStream(Path.Combine(klasor, dosyaAdi), FileMode.Create))
         {

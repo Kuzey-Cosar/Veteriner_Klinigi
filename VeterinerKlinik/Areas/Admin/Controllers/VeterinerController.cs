@@ -33,8 +33,6 @@ public class VeterinerController : Controller
         return View(hekimler);
     }
 
-    // ---------------- Ekle ----------------
-
     public async Task<IActionResult> Ekle()
     {
         var model = new VeterinerFormViewModel();
@@ -58,7 +56,6 @@ public class VeterinerController : Controller
             return View(model);
         }
 
-        // 1) Hekimin giriş yapacağı hesap
         var hesap = new Kullanici
         {
             UserName = model.Email,
@@ -78,7 +75,6 @@ public class VeterinerController : Controller
         }
         await _userManager.AddToRoleAsync(hesap, Roller.Veteriner);
 
-        // 2) Hekim kaydı ve seçilen uzmanlık/hizmetler
         var hekim = new Veteriner
         {
             Ad = model.Ad,
@@ -95,8 +91,6 @@ public class VeterinerController : Controller
         TempData["Basari"] = $"{hekim.TamAd} eklendi. Şimdi çalışma saatlerini tanımlayın.";
         return RedirectToAction(nameof(Musaitlik), new { id = hekim.Id });
     }
-
-    // ---------------- Düzenle ----------------
 
     public async Task<IActionResult> Duzenle(int id)
     {
@@ -151,7 +145,6 @@ public class VeterinerController : Controller
         hekim.Soyad = model.Soyad;
         hekim.Telefon = model.Telefon;
 
-        // Çoka çok ilişkileri baştan kuruyoruz: eski seçimler silinir, yeniler eklenir
         hekim.Uzmanliklar.Clear();
         foreach (var u in await _db.Uzmanliklar.Where(u => model.SeciliUzmanliklar.Contains(u.Id)).ToListAsync())
             hekim.Uzmanliklar.Add(u);
@@ -160,7 +153,6 @@ public class VeterinerController : Controller
         foreach (var h in await _db.Hizmetler.Where(h => model.SeciliHizmetler.Contains(h.Id)).ToListAsync())
             hekim.Hizmetler.Add(h);
 
-        // Giriş hesabı: e-posta, ad ve (doluysa) şifre
         if (hekim.Kullanici != null)
         {
             var hesap = hekim.Kullanici;
@@ -186,8 +178,6 @@ public class VeterinerController : Controller
         TempData["Basari"] = $"{hekim.TamAd} güncellendi.";
         return RedirectToAction(nameof(Index));
     }
-
-    // ---------------- Sil ----------------
 
     public async Task<IActionResult> Sil(int id)
     {
@@ -215,19 +205,15 @@ public class VeterinerController : Controller
 
         var hesap = hekim.Kullanici;
 
-        // Müsaitlik saatleri ve ara tablo kayıtları cascade ile silinir
         _db.Veterinerler.Remove(hekim);
         await _db.SaveChangesAsync();
 
-        // Hekimin giriş hesabını da kaldır
         if (hesap != null)
             await _userManager.DeleteAsync(hesap);
 
         TempData["Basari"] = $"{hekim.TamAd} silindi.";
         return RedirectToAction(nameof(Index));
     }
-
-    // ---------------- Müsaitlik saatleri ----------------
 
     public async Task<IActionResult> Musaitlik(int id)
     {
@@ -248,12 +234,10 @@ public class VeterinerController : Controller
         if (yeni.Bitis <= yeni.Baslangic)
             ModelState.AddModelError("Yeni.Bitis", "Bitiş saati başlangıçtan sonra olmalıdır.");
 
-        // Klinik çalışma saatleri dışına çıkılamaz
         if (model.Klinik != null && (yeni.Baslangic < model.Klinik.AcilisSaati || yeni.Bitis > model.Klinik.KapanisSaati))
             ModelState.AddModelError("Yeni.Baslangic",
                 $"Saatler klinik çalışma saatleri ({model.Klinik.AcilisSaati:HH:mm} - {model.Klinik.KapanisSaati:HH:mm}) içinde olmalıdır.");
 
-        // Aynı gün içinde başka bir aralıkla çakışmasın
         var cakisan = model.Saatler.FirstOrDefault(s => s.Gun == yeni.Gun && s.Baslangic < yeni.Bitis && yeni.Baslangic < s.Bitis);
         if (cakisan != null)
             ModelState.AddModelError("Yeni.Baslangic",
@@ -292,8 +276,6 @@ public class VeterinerController : Controller
         TempData["Basari"] = "Çalışma aralığı silindi. (Alınmış randevular etkilenmez.)";
         return RedirectToAction(nameof(Musaitlik), new { id });
     }
-
-    // ---------------- Yardımcılar ----------------
 
     private async Task ListeleriDoldur(VeterinerFormViewModel model)
     {

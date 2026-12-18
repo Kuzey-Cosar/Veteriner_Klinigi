@@ -1,7 +1,5 @@
 namespace VeterinerKlinik.Services;
 
-// Servis metotlarının dönüş tipi. Başarısızsa Mesaj alanında nedeni yazar
-// (MVC'de ekrana, API'de 400 cevabına, MCP'de asistana bu mesaj gider).
 public class IslemSonucu<T>
 {
     public bool Basarili { get; private set; }

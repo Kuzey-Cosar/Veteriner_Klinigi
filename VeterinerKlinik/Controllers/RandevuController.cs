@@ -10,8 +10,6 @@ using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin randevu alması, randevularını görmesi ve iptal etmesi.
-// Kuralların hepsi RandevuServisi'nde; controller sadece servisi çağırıyor.
 [Authorize(Roles = Roller.Uye)]
 public class RandevuController : Controller
 {
@@ -28,14 +26,11 @@ public class RandevuController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // Randevularım
     public async Task<IActionResult> Index()
     {
         var randevular = await _randevuServisi.UyeRandevulariAsync(KullaniciId);
         return View(randevular);
     }
-
-    // ---------------- Randevu al ----------------
 
     public async Task<IActionResult> Al(int? hayvanId)
     {
@@ -74,11 +69,9 @@ public class RandevuController : Controller
             Baslangic = model.Tarih!.Value.ToDateTime(saat)
         };
 
-        // Çakışma, müsaitlik, sahiplik kontrollerinin hepsi serviste
         var sonuc = await _randevuServisi.RandevuOlusturAsync(istek, KullaniciId);
         if (!sonuc.Basarili)
         {
-            // Örn: "Ayşe Yılmaz bu saatte dolu (10:00 - 10:20 arası başka bir randevusu var)."
             ModelState.AddModelError(string.Empty, sonuc.Mesaj);
             model.VeterinerId = null;
             model.Saat = null;
@@ -90,7 +83,6 @@ public class RandevuController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // jQuery ile çağrılıyor: seçilen hizmet ve tarih için boş hekim/saatleri JSON döner
     [HttpGet]
     public async Task<IActionResult> UygunSaatler(int hizmetId, DateOnly tarih)
     {
@@ -100,8 +92,6 @@ public class RandevuController : Controller
 
         return Json(sonuc.Veri);
     }
-
-    // ---------------- İptal ----------------
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -119,7 +109,6 @@ public class RandevuController : Controller
             .OrderBy(e => e.Ad)
             .ToListAsync();
 
-        // Sadece en az bir hekimin verdiği hizmetler listelensin
         model.Hizmetler = await _db.Hizmetler
             .Where(h => h.Veterinerler.Any())
             .OrderBy(h => h.Ad)

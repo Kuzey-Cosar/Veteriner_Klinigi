@@ -1,5 +1,3 @@
-// Türkçe ondalık ayırıcı (virgül) için jQuery Validation ayarı.
-// Varsayılan olarak "350,50" geçersiz sayılıyordu.
 if (window.jQuery && $.validator) {
     $.validator.methods.number = function (value, element) {
         return this.optional(element) || /^-?\d+([.,]\d+)?$/.test(value);

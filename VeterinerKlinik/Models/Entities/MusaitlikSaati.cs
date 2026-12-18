@@ -1,6 +1,5 @@
 namespace VeterinerKlinik.Models.Entities;
 
-// Hekimin haftalık çalışma aralığı. Örn: Pazartesi 09:00-12:00
 public class MusaitlikSaati
 {
     public int Id { get; set; }

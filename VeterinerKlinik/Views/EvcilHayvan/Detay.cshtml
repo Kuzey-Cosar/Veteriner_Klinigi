@@ -6,7 +6,6 @@
     var randevular = (List<Randevu>)ViewBag.Randevular;
     var bugun = DateOnly.FromDateTime(DateTime.Today);
 
-    // Yaşı yıl/ay olarak hesapla
     var ay = (bugun.Year - Model.DogumTarihi.Year) * 12 + bugun.Month - Model.DogumTarihi.Month;
     if (bugun.Day < Model.DogumTarihi.Day) ay--;
     var yas = ay >= 12 ? $"{ay / 12} yaş" + (ay % 12 > 0 ? $" {ay % 12} ay" : "") : $"{Math.Max(ay, 0)} aylık";
@@ -31,7 +30,6 @@
     </div>
 
     <div class="col-md-8">
-        <!-- Aşı takvimi -->
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h4 class="mb-0">💉 Aşı Takvimi</h4>
             <a asp-action="AsiEkle" asp-route-id="@Model.Id" class="btn btn-success btn-sm">+ Aşı Kaydı Ekle</a>
@@ -99,7 +97,6 @@
             <p class="text-muted">Henüz aşı kaydı yok.</p>
         }
 
-        <!-- Randevu geçmişi -->
         <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
             <h4 class="mb-0">📅 Randevular</h4>
             <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@Model.Id" class="btn btn-success btn-sm">+ Randevu Al</a>

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace VeterinerKlinik.Models.Entities;
 
-// Identity kullanıcısı. Rolü (Admin, Veteriner, Uye) Identity tablolarında tutulur.
 public class Kullanici : IdentityUser
 {
     [Required, StringLength(100)]

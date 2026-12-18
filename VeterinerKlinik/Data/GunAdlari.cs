@@ -1,6 +1,5 @@
 namespace VeterinerKlinik.Data;
 
-// DayOfWeek değerlerini Türkçe göstermek için
 public static class GunAdlari
 {
     public static string Turkce(DayOfWeek gun) => gun switch
@@ -14,7 +13,6 @@ public static class GunAdlari
         _ => "Pazar"
     };
 
-    // Pazartesiden başlayan sıralama (DayOfWeek'te Pazar = 0)
     public static int Sira(DayOfWeek gun) => gun == DayOfWeek.Sunday ? 7 : (int)gun;
 
     public static IEnumerable<DayOfWeek> HaftaGunleri =>

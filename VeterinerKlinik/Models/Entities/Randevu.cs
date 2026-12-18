@@ -26,8 +26,6 @@ public class Randevu
 
     public DateTime Baslangic { get; set; }
 
-    // Randevu anındaki süre ve ücret kopyalanır; hizmet fiyatı sonradan
-    // değişse bile geçmiş randevular etkilenmez.
     public int SureDakika { get; set; }
     public decimal Ucret { get; set; }
 
@@ -38,7 +36,6 @@ public class Randevu
     [StringLength(250)]
     public string? RedNedeni { get; set; }
 
-    // Tamamlanan randevu için hekimin girdiği muayene notu
     [StringLength(2000)]
     public string? MuayeneNotu { get; set; }
 

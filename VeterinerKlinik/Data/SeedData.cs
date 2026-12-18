@@ -4,7 +4,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Data;
 
-// Uygulama ilk açıldığında roller, admin hesabı ve örnek veriler ekleniyor
 public static class SeedData
 {
     public static async Task VerileriEkleAsync(IServiceProvider services)
@@ -15,17 +14,14 @@ public static class SeedData
 
         await db.Database.MigrateAsync();
 
-        // 1) Roller
         foreach (var rol in new[] { Roller.Admin, Roller.Veteriner, Roller.Uye })
         {
             if (!await roleManager.RoleExistsAsync(rol))
                 await roleManager.CreateAsync(new IdentityRole(rol));
         }
 
-        // 2) Admin (ödevde istenen bilgiler)
         await KullaniciOlustur(userManager, "g231210087@sakarya.edu.tr", "sau", "Admin", Roller.Admin);
 
-        // 3) Klinik bilgisi
         if (!await db.Klinikler.AnyAsync())
         {
             db.Klinikler.Add(new Klinik
@@ -38,7 +34,6 @@ public static class SeedData
             });
         }
 
-        // 4) Hizmetler ve uzmanlıklar
         if (!await db.Hizmetler.AnyAsync())
         {
             db.Hizmetler.AddRange(
@@ -59,7 +54,6 @@ public static class SeedData
         }
         await db.SaveChangesAsync();
 
-        // 5) Örnek veteriner (giriş: veteriner@klinik.com / 123)
         if (!await db.Veterinerler.AnyAsync())
         {
             var vetHesap = await KullaniciOlustur(userManager, "veteriner@klinik.com", "123", "Ayşe Yılmaz", Roller.Veteriner);
@@ -74,7 +68,6 @@ public static class SeedData
                 Uzmanliklar = await db.Uzmanliklar.Where(u => u.Ad == "Küçük Hayvan" || u.Ad == "Cerrahi").ToListAsync()
             };
 
-            // Hafta içi her gün 09:00-12:00 ve 13:00-17:00
             for (var gun = DayOfWeek.Monday; gun <= DayOfWeek.Friday; gun++)
             {
                 vet.MusaitlikSaatleri.Add(new MusaitlikSaati { Gun = gun, Baslangic = new TimeOnly(9, 0), Bitis = new TimeOnly(12, 0) });
@@ -83,7 +76,6 @@ public static class SeedData
             db.Veterinerler.Add(vet);
         }
 
-        // 6) Örnek üye ve hayvanı (giriş: uye@test.com / 123)
         var uye = await KullaniciOlustur(userManager, "uye@test.com", "123", "Mehmet Demir", Roller.Uye);
         if (!await db.EvcilHayvanlar.AnyAsync())
         {
@@ -104,7 +96,6 @@ public static class SeedData
         await db.SaveChangesAsync();
     }
 
-    // Kullanıcı yoksa oluşturur ve role ekler, varsa olanı döndürür
     private static async Task<Kullanici> KullaniciOlustur(UserManager<Kullanici> userManager,
         string email, string sifre, string adSoyad, string rol)
     {

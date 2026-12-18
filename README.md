@@ -249,12 +249,17 @@ Herhangi biri sağlanmazsa randevu oluşturulmaz ve kullanıcıya **nedeni** gö
 
 ## 8. Ekran Görüntüleri
 
-| | |
-|---|---|
-| **Ana sayfa** ![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | **Admin paneli** ![Admin paneli](docs/ekran-goruntuleri/02-admin-panel.png) |
-| **Veteriner hekim yönetimi** ![Hekimler](docs/ekran-goruntuleri/03-veteriner-yonetimi.png) | **Hayvanlarım** ![Hayvanlarım](docs/ekran-goruntuleri/04-hayvanlarim.png) |
-| **Hayvan detayı ve aşı takvimi** ![Hayvan detayı](docs/ekran-goruntuleri/05-hayvan-detay.png) | **Randevu alma (uygun saatler)** ![Randevu al](docs/ekran-goruntuleri/06-randevu-al.png) |
-| **Çakışma uyarısı** ![Çakışma](docs/ekran-goruntuleri/07-cakisma-uyarisi.png) | **Veteriner paneli** ![Veteriner paneli](docs/ekran-goruntuleri/08-veteriner-paneli.png) |
+**Ana sayfa**
+
+![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png)
+
+**Randevu alma: seçilen hizmet ve tarih için uygun hekim ve saatler**
+
+![Randevu alma](docs/ekran-goruntuleri/02-randevu-al.png)
+
+**Veteriner paneli: onay bekleyen randevular ve muayene notu**
+
+![Veteriner paneli](docs/ekran-goruntuleri/03-veteriner-paneli.png)
 
 ---
 
@@ -358,8 +363,6 @@ GET /api/raporlar/hizmet-ciro?baslangic=2026-12-01&bitis=2026-12-31
 ]
 ```
 
-![Scalar API arayüzü](docs/ekran-goruntuleri/09-api-scalar.png)
-
 ---
 
 ## 10. MCP Sunucusu (Yapay Zekâ Entegrasyonu)
@@ -410,11 +413,9 @@ Açılan arayüzde *Transport Type:* `Streamable HTTP`, *URL:* `http://localhost
 }
 ```
 
-### Örnek kullanım
+### MCP istemcisinden çağrı (MCP Inspector)
 
-| | |
-|---|---|
-| **`asi_takvimi` çağrısı** ![asi_takvimi](docs/ekran-goruntuleri/10-mcp-asi-takvimi.png) | **`randevu_olustur` çağrısı** ![randevu_olustur](docs/ekran-goruntuleri/11-mcp-randevu-olustur.png) |
+![MCP Inspector ile araç çağrısı](docs/ekran-goruntuleri/04-mcp-inspector.png)
 
 ---
 

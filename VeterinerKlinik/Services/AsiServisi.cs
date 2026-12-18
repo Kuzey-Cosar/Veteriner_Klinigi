@@ -4,8 +4,6 @@ using VeterinerKlinik.Models.Dtos;
 
 namespace VeterinerKlinik.Services;
 
-// Aşı takvimi: yapılan aşılar ve yaklaşan dozlar.
-// Sadece hayvanın sahibi kendi hayvanının takvimini görebilir.
 public class AsiServisi
 {
     private readonly UygulamaDbContext _db;
@@ -27,7 +25,6 @@ public class AsiServisi
         return IslemSonucu<AsiTakvimiDto>.Tamam(TakvimOlustur(hayvan));
     }
 
-    // MCP aracı hayvanın adıyla çağırır ("Pamuk'un aşısı ne zaman?")
     public async Task<IslemSonucu<AsiTakvimiDto>> AsiTakvimiGetirAsync(string hayvanAdi, string kullaniciId)
     {
         var ad = hayvanAdi.Trim().ToLowerInvariant();
@@ -61,7 +58,7 @@ public class AsiServisi
             EvcilHayvanId = hayvan.Id,
             EvcilHayvanAdi = hayvan.Ad,
             YapilanAsilar = kayitlar.OrderByDescending(a => a.YapildigiTarih).ToList(),
-            // Sonraki doz tarihi bugünden sonra olanlar, en yakını başta
+
             YaklasanAsilar = kayitlar
                 .Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value >= bugun)
                 .OrderBy(a => a.SonrakiDozTarihi)

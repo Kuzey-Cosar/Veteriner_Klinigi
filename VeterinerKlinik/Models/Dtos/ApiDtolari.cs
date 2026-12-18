@@ -2,9 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models.Dtos;
 
-// API entity değil DTO döndürüyor: sadece gereken alanlar, döngüsel ilişki yok,
-// şifre/kullanıcı id gibi bilgiler dışarı sızmıyor.
-
 public class HizmetDto
 {
     public int Id { get; set; }
@@ -34,7 +31,6 @@ public class EvcilHayvanDto
     public decimal Kilo { get; set; }
 }
 
-// Rapor: hizmet türüne göre randevu sayısı ve ciro
 public class HizmetRaporDto
 {
     public int HizmetId { get; set; }
@@ -42,11 +38,10 @@ public class HizmetRaporDto
     public int ToplamRandevu { get; set; }
     public int TamamlananRandevu { get; set; }
     public int BekleyenVeyaOnayli { get; set; }
-    public decimal Ciro { get; set; }            // tamamlanan randevuların ücret toplamı
-    public decimal BeklenenGelir { get; set; }   // onaylı ama henüz tamamlanmamış randevular
+    public decimal Ciro { get; set; }
+    public decimal BeklenenGelir { get; set; }
 }
 
-// POST /api/randevular gövdesi
 public class RandevuIstekDto
 {
     [Range(1, int.MaxValue, ErrorMessage = "evcilHayvanId zorunludur.")]

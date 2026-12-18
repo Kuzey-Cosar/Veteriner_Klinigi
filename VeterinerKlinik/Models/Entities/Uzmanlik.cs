@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models.Entities;
 
-// Küçük hayvan, egzotik hayvan, cerrahi, dermatoloji vb.
 public class Uzmanlik
 {
     public int Id { get; set; }

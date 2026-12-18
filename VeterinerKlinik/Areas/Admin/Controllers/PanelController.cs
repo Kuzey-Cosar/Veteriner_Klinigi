@@ -20,7 +20,6 @@ public class PanelController : Controller
         _userManager = userManager;
     }
 
-    // Admin ana sayfası: özet sayılar
     public async Task<IActionResult> Index()
     {
         var bugun = DateTime.Today;

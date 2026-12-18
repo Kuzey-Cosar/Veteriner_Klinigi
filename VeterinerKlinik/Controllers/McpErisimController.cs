@@ -7,7 +7,6 @@ using VeterinerKlinik.Models.Entities;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin, yapay zekâ asistanını bağlamak için kişisel MCP token'ı oluşturduğu sayfa
 [Authorize(Roles = Roller.Uye)]
 public class McpErisimController : Controller
 {
@@ -35,10 +34,8 @@ public class McpErisimController : Controller
         var kullanici = await _userManager.GetUserAsync(User);
         var token = McpToken.Uret();
 
-        // Veritabanına sadece özet yazılır; eski token varsa geçersiz olur
         await _userManager.SetAuthenticationTokenAsync(kullanici!, McpToken.Saglayici, McpToken.TokenAdi, McpToken.Ozet(token));
 
-        // Token sadece bu sefer gösterilir
         TempData["YeniToken"] = token;
         return RedirectToAction(nameof(Index));
     }
