@@ -24,11 +24,15 @@ public class McpTokenHandler : AuthenticationHandler<AuthenticationSchemeOptions
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
+        string token;
         var baslik = Request.Headers.Authorization.ToString();
-        if (!baslik.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        if (baslik.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            token = baslik["Bearer ".Length..].Trim();
+        else if (Request.Query.TryGetValue("token", out var adrestekiToken))
+            token = adrestekiToken.ToString().Trim();
+        else
             return AuthenticateResult.NoResult();
 
-        var token = baslik["Bearer ".Length..].Trim();
         if (string.IsNullOrEmpty(token))
             return AuthenticateResult.Fail("Token boş.");
 

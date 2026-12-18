@@ -397,7 +397,7 @@ Araçlar `Mcp/KlinikAraclari.cs` dosyasındadır ve **MVC sayfaları ile REST AP
 npx @modelcontextprotocol/inspector
 ```
 
-Açılan arayüzde *Transport Type:* `Streamable HTTP`, *URL:* `http://localhost:5283/mcp`, *Authentication:* `Authorization` başlığına `Bearer <token>` girilip **Connect** denir.
+Açılan arayüzde *Transport:* `Streamable HTTP`, *URL:* `http://localhost:5283/mcp` girilir ve `Authorization` başlığına `Bearer <token>` eklenir. Başlık eklemeyi desteklemeyen istemciler için token adreste de verilebilir: `http://localhost:5283/mcp?token=<token>`.
 
 **VS Code** (`.vscode/mcp.json`):
 
