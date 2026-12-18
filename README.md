@@ -257,9 +257,9 @@ Herhangi biri sağlanmazsa randevu oluşturulmaz ve kullanıcıya **nedeni** gö
 
 ![Randevu alma](docs/ekran-goruntuleri/02-randevu-al.png)
 
-**Veteriner paneli: onay bekleyen randevular ve muayene notu**
+**Admin paneli: randevuların filtrelenmesi, onaylanması ve reddedilmesi**
 
-![Veteriner paneli](docs/ekran-goruntuleri/03-veteriner-paneli.png)
+![Randevu yönetimi](docs/ekran-goruntuleri/03-randevu-yonetimi.png)
 
 ---
 
